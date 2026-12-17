@@ -40,6 +40,7 @@ def load_data_to_mysql():
             insert_query = """
             INSERT INTO sales (OrderID, OrderDate, CustomerID, Product, Category, Quantity, UnitPrice, City, Region)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE OrderDate=VALUES(OrderDate), CustomerID=VALUES(CustomerID), Product=VALUES(Product), Category=VALUES(Category), Quantity=VALUES(Quantity), UnitPrice=VALUES(UnitPrice), City=VALUES(City), Region=VALUES(Region)
             """
             
             # Insertion des données par lots

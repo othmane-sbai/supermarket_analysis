@@ -1,10 +1,14 @@
 import pandas as pd
 import random
+from datetime import date
+
+random.seed(42)
 from faker import Faker
 import os
 
 # Initialisation de Faker en français
 fake = Faker('fr_FR')
+fake.seed_instance(42)
 
 # Création du dossier data s'il n'existe pas
 os.makedirs('data', exist_ok=True)
@@ -49,7 +53,7 @@ for _ in range(5000):
     product = random.choice(categories[category])
     
     # Génération des autres données
-    order_date = fake.date_between(start_date='-2y', end_date='today')
+    order_date = fake.date_between(start_date=date(2023, 10, 1), end_date=date(2025, 9, 30))
     customer_id = fake.random_int(min=1000, max=9999)
     quantity = random.randint(1, 20)
     unit_price = round(random.uniform(0.5, 50.0), 2)

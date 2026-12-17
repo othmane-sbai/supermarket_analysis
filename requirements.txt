@@ -1,0 +1,7 @@
+pandas
+Faker
+mysql-connector-python
+python-dotenv
+jupyterlab
+matplotlib
+seaborn

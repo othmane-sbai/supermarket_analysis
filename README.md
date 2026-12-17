@@ -1,96 +1,38 @@
-\# Analyse des Ventes d'un Supermarché avec Python et MySQL
+# Supermarket Sales Analysis
 
+Which months, products and region–category combinations generate the most revenue in a synthetic store dataset?
 
+**Stack** · Python, Faker, MySQL, pandas, Jupyter, Matplotlib, seaborn
 
-Ce projet présente une analyse de bout en bout des données de ventes d'un supermarché. L'objectif est de démontrer un pipeline de données complet : de la génération de données fictives à leur stockage dans une base de données MySQL, jusqu'à l'extraction d'insights commerciaux pertinents à l'aide de Python et de techniques de visualisation.
+## Architecture
 
+```mermaid
+flowchart TD
+Generator[Faker and random] --> CSV[Sales CSV] --> DB[MySQL sales table] --> SQL[Monthly and product aggregates] --> Notebook[Line chart, bars and heatmap]
+```
 
+`scripts/01_generate_data.py` generates 5,000 records per run using dates from October 2023 through September 2025 with seed 42. `02_setup_database.py` creates the schema. `03_load_data.py` sends batches of 1,000 rows using `executemany`. The notebook calculates revenue as the sum of quantity times unit price, ranks ten products and pivots region and category totals for a heatmap.
 
-\## Objectif du Projet
+## Evidence and results
 
+The following historical results predate the fixed dates and random seeds. Saved outputs in `analysis/sales_analysis.ipynb` (zero-based cells 2–5) span 25 month labels from October 2023 through October 2025. January 2024 leads at €62,103.66. Saucisses ranks first by revenue at €22,863.70. `sales_analysis.pdf` provides a static notebook export. These are simulated sales. The source CSV for that run is absent.
 
+## Local setup
 
-\-   Générer un jeu de données réaliste de ventes.
+Use PowerShell from the repository root. Create a virtual environment with `python -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`.
 
-\-   Mettre en place une base de données MySQL et y stocker les données de manière efficace.
+Start MySQL and define `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` in a private environment. Use a fresh database and a user with setup privileges. Run from the project root.
 
-\-   Se connecter à la base de données depuis un environnement Python.
+```powershell
+python -m pip install pandas Faker mysql-connector-python python-dotenv jupyterlab matplotlib seaborn
+python scripts/01_generate_data.py
+python scripts/02_setup_database.py
+python scripts/03_load_data.py
+jupyter lab analysis/sales_analysis.ipynb
+```
 
-\-   Analyser les données pour identifier des tendances de vente, les produits les plus rentables et les variations régionales.
+Run cells in order. Verify `SELECT COUNT(*), COUNT(DISTINCT OrderID) FROM sales` and reconcile monthly sums to the table total before interpreting charts.
 
-\-   Présenter les résultats sous forme de graphiques et d'insights textuels.
+## Limitations and next steps
 
-
-
-\## Technologies Utilisées
-
-
-
-\-   Python 3
-
-\-   MySQL (Base de données relationnelle)
-
-\-   Bibliothèques Python:
-
-    - pandas pour la manipulation et l'analyse de données
-
-    - mysql-connector-python pour ce connecter à MySQL
-
-    - faker pour générer des données fictives
-
-    - python-dotenv (gestion des variables d'environnement)
-
-    - matplotlib et seaborn pour la visualisation de données
-
-    - jupyter et ipykernel (Environnement d'analyse interactif)
-
-
-
-\## Structure du Projet
-
-
-
-supermarket\_analysis\_mysql/
-
-├── .env # Fichier de configuration pour la base de données
-
-├── .gitignore # Fichiers à ignorer par Git
-
-├── README.md # Documentation du projet
-
-├── data/ # Dossier contenant les données générées
-
-│ └── supermarket\_sales.csv
-
-├── scripts/
-
-│ ├── 01\_generate\_data.py # Génération de données fictives
-
-│ ├── 02\_setup\_database.py # Configuration de la base de données
-
-│ └── 03\_load\_data.py # Chargement des données dans MySQL
-
-└── analysis/ # Notebooks d'analyse
-
-└── sales\_analysis.ipynb
-
-
-
-\## Auteur 
-
-
-
-Sbai Othmane  
-
-LinkedIn : 
-
-GitHub :
-
-
-
-
-
-
-
-"Ce projet est sous licence MIT" 
-
+The loader updates matching OrderID values on repeat runs. Use a dedicated database. Pin dependency versions before comparing generated rows across environments. The historical notebook calls revenue profitability, but costs are unavailable.
